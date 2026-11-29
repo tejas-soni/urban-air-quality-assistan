@@ -28,7 +28,10 @@ function processChunk(
   state: StreamState,
   ctx: GroundingContext,
 ): void {
-  if (chunk.type === 'text-start') state.activeTextId = chunk.id;
+  if (chunk.type === 'text-start') {
+    state.activeTextId = chunk.id;
+    state.fullText = '';
+  }
   if (chunk.type === 'text-delta') state.fullText += chunk.delta;
   if (chunk.type === 'text-end' && state.fullText.length > 0) {
     const allowed = buildAllowedNumberSet(ctx.aqi, ctx.profile, ctx.citations, ctx.extraNumbers);

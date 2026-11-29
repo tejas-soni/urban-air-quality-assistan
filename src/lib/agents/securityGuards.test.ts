@@ -63,6 +63,36 @@ describe('promptGuard, messageNormalize, liveFirewall, and bounded rateLimit', (
     expect(body).toContain('Grounding Note');
   });
 
+  it('resets grounding state across text-start boundaries so Grounding Note does not repeat', async () => {
+    const aqi = buildBaselineReading('London');
+    const chunks: UIMessageChunk[] = [
+      { type: 'text-start', id: 't1' },
+      { type: 'text-delta', id: 't1', delta: 'Studies show 87.3% drop.' },
+      { type: 'text-end', id: 't1' },
+      { type: 'text-start', id: 't2' },
+      { type: 'text-delta', id: 't2', delta: 'Stay indoors tonight.' },
+      { type: 'text-end', id: 't2' },
+    ];
+    const mockResult = {
+      toUIMessageStream: () =>
+        new ReadableStream<UIMessageChunk>({
+          start(ctrl) {
+            chunks.forEach((c) => ctrl.enqueue(c));
+            ctrl.close();
+          },
+        }),
+      toUIMessageStreamResponse: () => new Response('unused'),
+    };
+
+    const res = buildGuardedGeminiResponse(
+      mockResult,
+      { aqi, profile: DEFAULT_PROFILE, citations: [], extraNumbers: [] },
+      { 'Cache-Control': 'no-store' },
+    );
+    const body = await res.text();
+    expect(body.match(/Grounding Note/g)).toHaveLength(1);
+  });
+
   it('evicts expired and oldest keys cleanly once rate limiter exceeds key capacity', () => {
     let now = 1000;
     const limiter = new SlidingWindowRateLimiter(5, 60_000, () => now);
