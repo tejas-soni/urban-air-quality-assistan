@@ -7,6 +7,7 @@ import { BASE_SECURITY_HEADERS, buildCspHeader } from './src/lib/http/csp';
 const STATIC_CSP = buildCspHeader({ isDev: process.env.NODE_ENV === 'development' });
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   outputFileTracingIncludes: {
     '/api/chat': ['./content/**/*'],
   },
