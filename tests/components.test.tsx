@@ -117,6 +117,14 @@ describe('UI component flows and state', () => {
     expect(pushMock).toHaveBeenCalledWith('/dashboard');
   });
 
+  it('enforces the Home city character pattern before saving onboarding profile', () => {
+    render(<OnboardingForm />);
+    const cityInput = screen.getByLabelText('Home city');
+    fireEvent.change(cityInput, { target: { value: 'São Paulo' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Profile/i }));
+    expect(pushMock).not.toHaveBeenCalled();
+  });
+
   it('updates community plan inputs, fetches city, and copies WhatsApp summary', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {

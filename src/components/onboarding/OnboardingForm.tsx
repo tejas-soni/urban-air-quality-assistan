@@ -53,6 +53,8 @@ function PersonaAndCityFields({
           onChange={(e) => onCity(e.target.value)}
           minLength={2}
           maxLength={80}
+          pattern="[A-Za-z0-9\s,.\-]+"
+          title="Use letters, numbers, spaces, commas, periods or hyphens"
           required
           className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900"
         />
