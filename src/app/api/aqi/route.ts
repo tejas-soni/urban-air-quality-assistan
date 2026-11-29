@@ -1,6 +1,8 @@
 /**
  * Cache-backed public GET /api/aqi endpoint validating city queries via CityQuerySchema.
  */
+import { aqiRateLimiter } from '@/lib/agents/rateLimit';
+import { resolveClientIp } from '@/lib/http/clientIp';
 import { fetchCityAqi } from '@/lib/providers/client';
 import { CityQuerySchema } from '@/lib/schemas';
 
@@ -14,6 +16,20 @@ export async function GET(request: Request): Promise<Response> {
     return Response.json(
       { error: parsed.error.issues[0]?.message ?? 'Invalid city parameter' },
       { status: 400 },
+    );
+  }
+
+  const limit = aqiRateLimiter.check(resolveClientIp(request));
+  if (!limit.allowed) {
+    return Response.json(
+      { error: 'Too many AQI lookup requests. Please retry shortly.' },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(Math.ceil(limit.resetMs / 1000)),
+          'Cache-Control': 'no-store',
+        },
+      },
     );
   }
 

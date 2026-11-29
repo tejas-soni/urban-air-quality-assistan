@@ -68,3 +68,4 @@ export class SlidingWindowRateLimiter {
 }
 
 export const chatRateLimiter = new SlidingWindowRateLimiter(DEFAULT_LIMIT, DEFAULT_WINDOW_MS);
+export const aqiRateLimiter = new SlidingWindowRateLimiter(60, DEFAULT_WINDOW_MS);
