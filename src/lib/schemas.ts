@@ -50,7 +50,7 @@ const ChatMessagePartSchema = z
 
 export const ChatMessageInputSchema = z.object({
   id: z.string().max(128).optional(),
-  role: z.enum(['user', 'assistant', 'system']),
+  role: z.enum(['user', 'assistant']),
   parts: z.array(ChatMessagePartSchema).max(20).optional(),
   content: z.string().max(4000).optional(),
 });

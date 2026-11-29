@@ -6,7 +6,7 @@ import { sanitizeUserQuery } from '@/lib/agents/promptGuard';
 
 export interface ValidatedChatMessage {
   id?: string;
-  role: 'user' | 'assistant' | 'system';
+  role: 'user' | 'assistant';
   parts?: readonly { type: string; text?: string }[];
   content?: string;
 }
