@@ -36,6 +36,14 @@ export function estimateCommuteImpact(
   };
 }
 
+const CAR_KG_CO2E_PER_KM = EMISSION_G_PER_PKM.car / 1000;
+
+/** Daily kg CO2e avoided when whole solo-car trips of avgTripKm are replaced (one decimal). */
+export function estimateTripCo2SavedKg(carTripsReplaced: number, avgTripKm: number): number {
+  const safeTrips = Math.max(0, Math.round(carTripsReplaced));
+  return Math.round(safeTrips * Math.max(1, avgTripKm) * CAR_KG_CO2E_PER_KM * 10) / 10;
+}
+
 /** Computes collective daily emission and school-curbside PM2.5 savings for community groups. */
 export function estimateCommunityImpact(
   households: number,
@@ -44,8 +52,7 @@ export function estimateCommunityImpact(
 ): ImpactEstimate {
   const safeHouseholds = Math.max(1, Math.round(households));
   const safeTrips = Math.max(0, Math.round(carTripsReplaced));
-  const km = Math.max(1, avgTripKm);
-  const co2SavedKg = Math.round(safeTrips * km * 0.171 * 10) / 10;
+  const co2SavedKg = estimateTripCo2SavedKg(safeTrips, avgTripKm);
   const curbDropPct = safeTrips > 0 ? 70 : 0;
 
   return {

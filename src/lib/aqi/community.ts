@@ -2,6 +2,7 @@
  * Community action plan calculator generating quantified CO2e reductions and WhatsApp briefs.
  */
 import { classifyAqi } from '@/lib/aqi/bands';
+import { estimateTripCo2SavedKg } from '@/lib/aqi/commuteImpact';
 import { estimateCommunityImpact } from '@/lib/aqi/impact';
 import type { AqiReading, CommunityActionPlan } from '@/lib/types';
 
@@ -11,6 +12,8 @@ export interface CommunityPlanParams {
   households: number;
   carTripsReplaced: number;
 }
+
+const AVG_TRIP_KM = 4;
 
 const PLAN_SOURCES = [
   'content/impact-data/05-school-dropoff-anti-idling.md',
@@ -46,10 +49,12 @@ export function buildCommunityActionPlan(
   params: CommunityPlanParams,
   reading: AqiReading,
 ): CommunityActionPlan {
+  const households = Math.max(1, Math.round(params.households));
+  const carTripsReplaced = Math.max(0, Math.round(params.carTripsReplaced));
+  const normalized = { ...params, households, carTripsReplaced };
   const bandInfo = classifyAqi(reading.aqi);
-  const impact = estimateCommunityImpact(params.households, params.carTripsReplaced, 4);
-  const co2SavedKgDay = Math.round(params.carTripsReplaced * 4 * 0.171 * 10) / 10;
-
+  const impact = estimateCommunityImpact(households, carTripsReplaced, AVG_TRIP_KM);
+  const co2SavedKgDay = estimateTripCo2SavedKg(carTripsReplaced, AVG_TRIP_KM);
   const triggers = [
     `Current ${reading.city} AQI: ${reading.aqi} (${bandInfo.label}) — PM2.5 ${reading.pollutants.pm25} µg/m³ (${reading.whoRatio}x WHO 24h guideline).`,
     reading.aqi > 150
@@ -58,23 +63,23 @@ export function buildCommunityActionPlan(
   ];
   const checklist = [
     'Turn engines off at school gates (>30 sec wait) -> ~60–80% lower curbside PM2.5/NO2 spikes.',
-    `Coordinate ${params.carTripsReplaced} shared carpool or walking-bus trips -> ${co2SavedKgDay} kg CO2e/day saved.`,
-    `Pause recreational wood/solid-fuel burning across ${params.households} participating households tonight.`,
+    `Coordinate ${carTripsReplaced} shared carpool or walking-bus trips -> ${co2SavedKgDay} kg CO2e/day saved.`,
+    `Pause recreational wood/solid-fuel burning across ${households} participating households tonight.`,
   ];
 
   return {
-    groupName: params.groupName,
+    groupName: normalized.groupName,
     city: reading.city,
     aqi: reading.aqi,
     bandLabel: bandInfo.label,
-    households: params.households,
-    carTripsReplaced: params.carTripsReplaced,
+    households,
+    carTripsReplaced,
     co2SavedKgDay,
     pm25DropEstimate: '60–80% curbside / 50–70% classroom drop',
     triggers,
     checklist,
     whatsappSummary: formatWhatsappPlan({
-      params,
+      params: normalized,
       reading,
       shortLabel: bandInfo.shortLabel,
       triggers,

@@ -28,4 +28,25 @@ describe('buildCommunityActionPlan', () => {
     );
     expect(plan.triggers[1]).toContain('ORANGE/MODERATE');
   });
+
+  it('rounds fractional inputs and clamps negative car trips consistently across card and summary', () => {
+    const delhi = buildBaselineReading('Delhi');
+    const fractional = buildCommunityActionPlan(
+      { groupName: 'Fraction Group', city: 'Delhi', households: 15.4, carTripsReplaced: 2.5 },
+      delhi,
+    );
+    expect(fractional.households).toBe(15);
+    expect(fractional.carTripsReplaced).toBe(3);
+    expect(fractional.co2SavedKgDay).toBe(2.1);
+    expect(fractional.whatsappSummary).toContain(
+      '3 fewer car trips across 15 households -> 2.1 kg CO2e/day saved',
+    );
+
+    const negative = buildCommunityActionPlan(
+      { groupName: 'Negative Trips', city: 'Delhi', households: 0.2, carTripsReplaced: -5 },
+      delhi,
+    );
+    expect(negative.carTripsReplaced).toBe(0);
+    expect(negative.co2SavedKgDay).toBe(0);
+  });
 });
