@@ -10,10 +10,10 @@ Coverage thresholds are strictly enforced in [vitest.config.ts](./vitest.config.
 
 | Scope | Lines | Branches | Functions | Statements | Threshold Gate |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Core Engine (`src/lib/**`)** | **99.85%** | **91.63%** | **99.42%** | **99.17%** | `95% / 90% / 95% / 95%` |
-| **Global (`src/lib + components + api`)** | **98.73%** | **88.47%** | **96.93%** | **97.90%** | `95% / 88% / 95% / 95%` |
+| **Core Engine (`src/lib/**`)** | **99.84%** | **91.84%** | **99.42%** | **99.18%** | `95% / 90% / 95% / 95%` |
+| **Global (`src/lib + components + api`)** | **98.75%** | **88.66%** | **96.96%** | **97.93%** | `95% / 88% / 95% / 95%` |
 
-Totals across automated verification: **`37` test files (`36` Vitest + `1` Playwright E2E) · `118` executed test cases (`106` Vitest + `12` Playwright) · `359` `expect()` assertions.**
+Totals across automated verification: **`37` test files (`36` Vitest + `1` Playwright E2E) · `120` executed test cases (`108` Vitest + `12` Playwright) · `385` `expect()` assertions.**
 
 ---
 
@@ -37,15 +37,15 @@ Totals across automated verification: **`37` test files (`36` Vitest + `1` Playw
 > npm run verify
   eslint src tests e2e --max-warnings 0   -> 0 errors, 0 warnings
   tsc --noEmit                             -> 0 errors
-  vitest run --coverage                    -> Test Files  36 passed (36) · Tests  106 passed (106)
-    Global    | 98.73% Lines | 97.90% Stmts | 96.93% Funcs | 88.47% Branch
-    src/lib/**| 99.85% Lines | 99.17% Stmts | 99.42% Funcs | 91.63% Branch
-  next build                               -> Compiled cleanly (Proxy Middleware + 7 App Router routes + /api/*)
+  vitest run --coverage                    -> Test Files  36 passed (36) · Tests  108 passed (108)
+    Global    | 98.75% Lines | 97.93% Stmts | 96.96% Funcs | 88.66% Branch
+    src/lib/**| 99.84% Lines | 99.18% Stmts | 99.42% Funcs | 91.84% Branch
+  next build                               -> Compiled cleanly (Proxy + App Router pages + /api/*)
 
 > node audit.mjs
   Audited 88 files -> audit_report.json
   HIGH-risk (consider splitting): 0
 
 > npm run test:e2e
-  12 passed (35.0s) [desktop & mobile Pixel 5: 0 WCAG 2.2 AA axe violations, 0 console/CSP errors, 0 overflow]
+  12 passed [desktop & mobile Pixel 5: 0 WCAG 2.2 AA axe violations, 0 console/CSP errors, 0 overflow]
 ```

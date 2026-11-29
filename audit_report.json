@@ -1,21 +1,21 @@
 [
   {
+    "file": "src/components/onboarding/OnboardingForm.tsx",
+    "loc": 118,
+    "functions": 4,
+    "conditionals": 2,
+    "useEffects": 0,
+    "jsxElements": 18,
+    "maxDepth": 3,
+    "risk": "LOW"
+  },
+  {
     "file": "src/components/aqi/CommuteExposureTable.tsx",
     "loc": 116,
     "functions": 5,
     "conditionals": 3,
     "useEffects": 0,
     "jsxElements": 30,
-    "maxDepth": 3,
-    "risk": "LOW"
-  },
-  {
-    "file": "src/components/onboarding/OnboardingForm.tsx",
-    "loc": 116,
-    "functions": 4,
-    "conditionals": 2,
-    "useEffects": 0,
-    "jsxElements": 18,
     "maxDepth": 3,
     "risk": "LOW"
   },
@@ -60,16 +60,6 @@
     "risk": "LOW"
   },
   {
-    "file": "src/lib/aqi/commuteCompare.ts",
-    "loc": 108,
-    "functions": 4,
-    "conditionals": 12,
-    "useEffects": 0,
-    "jsxElements": 1,
-    "maxDepth": 3,
-    "risk": "MEDIUM"
-  },
-  {
     "file": "src/app/api/chat/route.ts",
     "loc": 105,
     "functions": 4,
@@ -107,6 +97,16 @@
     "useEffects": 0,
     "jsxElements": 11,
     "maxDepth": 4,
+    "risk": "MEDIUM"
+  },
+  {
+    "file": "src/lib/aqi/commuteCompare.ts",
+    "loc": 102,
+    "functions": 4,
+    "conditionals": 12,
+    "useEffects": 0,
+    "jsxElements": 1,
+    "maxDepth": 3,
     "risk": "MEDIUM"
   },
   {
@@ -151,7 +151,7 @@
   },
   {
     "file": "src/components/aqi/InversionBanner.tsx",
-    "loc": 87,
+    "loc": 86,
     "functions": 2,
     "conditionals": 6,
     "useEffects": 0,
@@ -190,6 +190,16 @@
     "risk": "MEDIUM"
   },
   {
+    "file": "src/lib/aqi/community.ts",
+    "loc": 85,
+    "functions": 2,
+    "conditionals": 1,
+    "useEffects": 0,
+    "jsxElements": 0,
+    "maxDepth": 3,
+    "risk": "LOW"
+  },
+  {
     "file": "src/components/aqi/CitySearchForm.tsx",
     "loc": 84,
     "functions": 5,
@@ -200,12 +210,12 @@
     "risk": "LOW"
   },
   {
-    "file": "src/lib/aqi/community.ts",
+    "file": "src/lib/providers/chain.ts",
     "loc": 80,
-    "functions": 2,
-    "conditionals": 1,
+    "functions": 4,
+    "conditionals": 7,
     "useEffects": 0,
-    "jsxElements": 0,
+    "jsxElements": 4,
     "maxDepth": 3,
     "risk": "LOW"
   },
@@ -251,22 +261,12 @@
   },
   {
     "file": "src/lib/http/guard.ts",
-    "loc": 73,
-    "functions": 4,
+    "loc": 74,
+    "functions": 5,
     "conditionals": 10,
     "useEffects": 0,
     "jsxElements": 2,
     "maxDepth": 5,
-    "risk": "MEDIUM"
-  },
-  {
-    "file": "src/lib/providers/client.ts",
-    "loc": 72,
-    "functions": 4,
-    "conditionals": 9,
-    "useEffects": 0,
-    "jsxElements": 3,
-    "maxDepth": 2,
     "risk": "MEDIUM"
   },
   {
@@ -278,6 +278,16 @@
     "jsxElements": 5,
     "maxDepth": 3,
     "risk": "LOW"
+  },
+  {
+    "file": "src/lib/providers/client.ts",
+    "loc": 71,
+    "functions": 4,
+    "conditionals": 9,
+    "useEffects": 0,
+    "jsxElements": 3,
+    "maxDepth": 2,
+    "risk": "MEDIUM"
   },
   {
     "file": "src/components/aqi/LandingView.tsx",
@@ -320,13 +330,13 @@
     "risk": "MEDIUM"
   },
   {
-    "file": "src/lib/providers/chain.ts",
-    "loc": 65,
-    "functions": 2,
-    "conditionals": 6,
+    "file": "src/lib/agents/rateLimit.ts",
+    "loc": 62,
+    "functions": 0,
+    "conditionals": 8,
     "useEffects": 0,
-    "jsxElements": 4,
-    "maxDepth": 3,
+    "jsxElements": 1,
+    "maxDepth": 4,
     "risk": "LOW"
   },
   {
@@ -340,16 +350,6 @@
     "risk": "LOW"
   },
   {
-    "file": "src/lib/agents/rateLimit.ts",
-    "loc": 61,
-    "functions": 0,
-    "conditionals": 8,
-    "useEffects": 0,
-    "jsxElements": 1,
-    "maxDepth": 4,
-    "risk": "LOW"
-  },
-  {
     "file": "src/lib/providers/openWeatherMapper.ts",
     "loc": 60,
     "functions": 5,
@@ -358,6 +358,16 @@
     "jsxElements": 4,
     "maxDepth": 3,
     "risk": "MEDIUM"
+  },
+  {
+    "file": "src/lib/agents/liveFirewall.ts",
+    "loc": 59,
+    "functions": 3,
+    "conditionals": 6,
+    "useEffects": 0,
+    "jsxElements": 5,
+    "maxDepth": 4,
+    "risk": "LOW"
   },
   {
     "file": "src/lib/agents/prompts.ts",
@@ -380,6 +390,16 @@
     "risk": "MEDIUM"
   },
   {
+    "file": "src/lib/aqi/commuteImpact.ts",
+    "loc": 58,
+    "functions": 3,
+    "conditionals": 5,
+    "useEffects": 0,
+    "jsxElements": 1,
+    "maxDepth": 3,
+    "risk": "LOW"
+  },
+  {
     "file": "src/lib/http/csp.ts",
     "loc": 58,
     "functions": 1,
@@ -398,16 +418,6 @@
     "jsxElements": 0,
     "maxDepth": 1,
     "risk": "MEDIUM"
-  },
-  {
-    "file": "src/lib/agents/liveFirewall.ts",
-    "loc": 56,
-    "functions": 3,
-    "conditionals": 6,
-    "useEffects": 0,
-    "jsxElements": 5,
-    "maxDepth": 4,
-    "risk": "LOW"
   },
   {
     "file": "src/lib/aqi/inversion.ts",
@@ -430,16 +440,6 @@
     "risk": "LOW"
   },
   {
-    "file": "src/lib/aqi/bands.ts",
-    "loc": 55,
-    "functions": 4,
-    "conditionals": 7,
-    "useEffects": 0,
-    "jsxElements": 1,
-    "maxDepth": 3,
-    "risk": "LOW"
-  },
-  {
     "file": "src/components/community/ShareCard.tsx",
     "loc": 54,
     "functions": 4,
@@ -450,10 +450,10 @@
     "risk": "LOW"
   },
   {
-    "file": "src/lib/aqi/commuteImpact.ts",
-    "loc": 53,
-    "functions": 2,
-    "conditionals": 5,
+    "file": "src/lib/aqi/bands.ts",
+    "loc": 54,
+    "functions": 4,
+    "conditionals": 7,
     "useEffects": 0,
     "jsxElements": 1,
     "maxDepth": 3,
@@ -480,16 +480,6 @@
     "risk": "LOW"
   },
   {
-    "file": "src/lib/agents/fallback.ts",
-    "loc": 49,
-    "functions": 3,
-    "conditionals": 8,
-    "useEffects": 0,
-    "jsxElements": 0,
-    "maxDepth": 3,
-    "risk": "LOW"
-  },
-  {
     "file": "src/lib/agents/tools.ts",
     "loc": 49,
     "functions": 5,
@@ -497,6 +487,16 @@
     "useEffects": 0,
     "jsxElements": 0,
     "maxDepth": 5,
+    "risk": "LOW"
+  },
+  {
+    "file": "src/lib/agents/fallback.ts",
+    "loc": 48,
+    "functions": 3,
+    "conditionals": 8,
+    "useEffects": 0,
+    "jsxElements": 0,
+    "maxDepth": 3,
     "risk": "LOW"
   },
   {
@@ -567,6 +567,16 @@
     "useEffects": 0,
     "jsxElements": 0,
     "maxDepth": 1,
+    "risk": "LOW"
+  },
+  {
+    "file": "src/app/api/aqi/route.ts",
+    "loc": 39,
+    "functions": 1,
+    "conditionals": 4,
+    "useEffects": 0,
+    "jsxElements": 1,
+    "maxDepth": 4,
     "risk": "LOW"
   },
   {
@@ -710,6 +720,16 @@
     "risk": "LOW"
   },
   {
+    "file": "src/lib/logger.ts",
+    "loc": 29,
+    "functions": 3,
+    "conditionals": 5,
+    "useEffects": 0,
+    "jsxElements": 1,
+    "maxDepth": 2,
+    "risk": "LOW"
+  },
+  {
     "file": "src/components/layout/Footer.tsx",
     "loc": 28,
     "functions": 1,
@@ -740,32 +760,12 @@
     "risk": "LOW"
   },
   {
-    "file": "src/lib/logger.ts",
-    "loc": 25,
-    "functions": 3,
-    "conditionals": 5,
-    "useEffects": 0,
-    "jsxElements": 1,
-    "maxDepth": 2,
-    "risk": "LOW"
-  },
-  {
     "file": "src/test/setup.ts",
     "loc": 25,
     "functions": 3,
     "conditionals": 4,
     "useEffects": 0,
     "jsxElements": 0,
-    "maxDepth": 3,
-    "risk": "LOW"
-  },
-  {
-    "file": "src/app/api/aqi/route.ts",
-    "loc": 24,
-    "functions": 1,
-    "conditionals": 3,
-    "useEffects": 0,
-    "jsxElements": 1,
     "maxDepth": 3,
     "risk": "LOW"
   },
@@ -840,20 +840,20 @@
     "risk": "LOW"
   },
   {
-    "file": "src/lib/aqi/diurnalSlots.ts",
-    "loc": 13,
-    "functions": 0,
-    "conditionals": 0,
+    "file": "src/lib/http/clientIp.ts",
+    "loc": 14,
+    "functions": 1,
+    "conditionals": 4,
     "useEffects": 0,
     "jsxElements": 0,
     "maxDepth": 1,
     "risk": "LOW"
   },
   {
-    "file": "src/lib/http/clientIp.ts",
-    "loc": 11,
-    "functions": 1,
-    "conditionals": 4,
+    "file": "src/lib/aqi/diurnalSlots.ts",
+    "loc": 13,
+    "functions": 0,
+    "conditionals": 0,
     "useEffects": 0,
     "jsxElements": 0,
     "maxDepth": 1,

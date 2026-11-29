@@ -15,14 +15,14 @@
   },
   "testSummary": {
     "unitAndComponentSuites": 36,
-    "unitAndComponentTests": 106,
+    "unitAndComponentTests": 108,
     "playwrightE2eRuns": 12,
-    "totalAssertions": 359,
+    "totalAssertions": 385,
     "passRatePercent": 100
   },
   "coverageSummary": {
-    "engineLib": { "lines": 99.85, "branches": 91.63, "functions": 99.42, "statements": 99.17 },
-    "global": { "lines": 98.73, "branches": 88.47, "functions": 96.93, "statements": 97.9 }
+    "engineLib": { "lines": 99.84, "branches": 91.84, "functions": 99.42, "statements": 99.18 },
+    "global": { "lines": 98.75, "branches": 88.66, "functions": 96.96, "statements": 97.93 }
   },
   "lighthouseDesktop": {
     "accessibility": 100,

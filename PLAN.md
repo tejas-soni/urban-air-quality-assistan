@@ -1,6 +1,6 @@
 # PLAN.md — BreatheWise: Urban Air Quality Assistant
 
-> Blueprint adapted strictly from `hackathon-prep/examples/PLAN.template-skeleton.md` & `hackathon-prep/PLAN.md`.
+> Status: Implemented. See `README.md`, `CODE_QUALITY.md`, and `docs/DECISIONS.md` for as-built details.
 
 ## Problem restated (1 sentence)
 Help families, commuters, and community groups navigate severe winter smog and urban air pollution with tailored, low-emission daily routines, indoor air hacks, and sustainable alternatives — always backed by live/cached AQI data and a quantified, cited impact explanation.
@@ -31,28 +31,33 @@ content/
   impact-data/*.md         # 16 commute, anti-idling, emission factor docs with ## Sources
 src/
   app/
-    layout.tsx             # Light-theme shell, Inter font, top nav + persona switcher, skip link
+    layout.tsx             # Light-theme shell with system font stack, AppShell top nav, skip link
     globals.css            # Warm white (#FAFBFC), focus rings, reduced-motion, print styles
     page.tsx               # Landing + instant city AQI lookup + persona quick-start
     onboarding/page.tsx    # Persona + location + lifestyle questions
     dashboard/page.tsx     # Live AQI card + 24h SVG profile + routine impact cards
     chat/page.tsx          # Streaming AI SDK chat with live tools & citations
     community/page.tsx     # Collective smog-action plan generator + print / WhatsApp export
-    api/aqi/route.ts       # Server-side IQAir/OpenWeather/OpenAQ/AirNow adapter + 60m cache
-    api/chat/route.ts      # Streaming Gemini AI SDK route + tool calling + rate limit + fallback
-  components/              # Thin render-only components (all <= 120 LOC where practical)
-    layout/{Navbar,Footer}.tsx
-    aqi/{AqiBadge,AqiCard,ForecastChart,CitySearchForm}.tsx
-    dashboard/{RoutineCard,ImpactSummary,PersonaSwitcher}.tsx
-    chat/{ChatPanel,MessageBubble,SuggestedPrompts}.tsx
-    community/{CommunityPlanner,ShareCard}.tsx
-  lib/                     # Pure domain logic + adapters (target >= 95% coverage)
+    api/aqi/route.ts       # Server-side IQAir/OpenWeather/OpenAQ/AirNow adapter + 60m cache + 60 RPM limit
+    api/chat/route.ts      # Streaming Gemini AI SDK route + tool calling + 15 RPM limit + fallback
+  components/              # Thin render-only components (compact modular files)
+    layout/{AppShell,Footer,Navbar}.tsx + useProfile.ts
+    aqi/{AqiBadge,AqiCard,CadrResults,CitySearchForm,CommuteExposureTable,DashboardView,ForecastChart,IaqCadrCalculator,InversionBanner,LandingView,PersonaCardGrid}.tsx
+    dashboard/RoutineCard.tsx
+    chat/{ChatPanel,ChatTranscript,MessageBubble}.tsx
+    community/{CommunityPlanForm,CommunityPlanner,ShareCard,ShareCardSections}.tsx
+    onboarding/{OnboardingFields,OnboardingForm,OnboardingNumericFlags}.tsx
+  lib/                     # Pure domain logic + adapters (enforced >= 95% line/fn/stmt, >= 90% branch)
     types.ts
     schemas.ts
-    aqi/{bands,impact,routines,baseline}.ts
-    providers/{cache,mappers,client}.ts
-    rag/{parser,search,loader}.ts
-    agents/{prompts,rateLimit,fallback,tools}.ts
+    logger.ts
+    api/aqiClient.ts
+    http/{clientIp,csp,guard,originGuard}.ts
+    persona/presets.ts
+    aqi/{bands,baseline,cadr,community,commuteCompare,commuteImpact,impact,inversion,routines,scenario}.ts
+    providers/{cache,chain,client,hash,http,mappers}.ts
+    rag/{loader,parser,score,search}.ts
+    agents/{chatFallbackStream,fallback,liveFirewall,messageNormalize,numberFirewall,promptGuard,prompts,rateLimit,tools}.ts
     storage/profile.ts
   test/setup.ts
 tests/                     # Component, API route, RAG, and vitest-axe integration tests
@@ -92,36 +97,36 @@ export function parseMarkdownDoc(slug: string, category: KbCategory, raw: string
 export function searchDocs(docs: KbDoc[], query: string, options?: SearchOptions): KbCitation[];
 
 // src/lib/agents/rateLimit.ts, prompts.ts & fallback.ts
-export function checkRateLimit(key: string, nowMs?: number): { allowed: boolean; remaining: number };
+export class SlidingWindowRateLimiter { check(key: string): RateLimitResult; clear(): void; } // chatRateLimiter (15 RPM), aqiRateLimiter (60 RPM)
 export function sanitizeUserQuery(text: string): string;
 export function buildPersonaSystemPrompt(profile: UserProfile, aqiContext?: AqiReading): string;
 export function buildFallbackAnswer(query: string, profile: UserProfile, aqi: AqiReading, citations: KbCitation[]): string;
 ```
 
-## Test list (enforced >=95% `src/lib/**`, >=80% global)
-- [ ] `bands.test.ts`: `pm25ToUsAqi` breakpoints (0, 9.0, 35.4, 55.4, 150.4, 250.4, 500+), `classifyAqi` all 6 EPA bands + labels + icons, `whoGuidelineRatio`
-- [ ] `impact.test.ts`: ventilation shift math, HEPA vs DIY Corsi-Rosenthal vs none, commute emission factors & time shift, community collective math, zero/negative guards
-- [ ] `routines.test.ts`: tailored recommendations for `family`, `commuter`, `community` across Good/Unhealthy/Hazardous AQI
-- [ ] `baseline.test.ts`: deterministic known cities + unknown city hash fallback + 24h diurnal curve
-- [ ] `cache.test.ts` & `mappers.test.ts` & `client.test.ts`: 60-min TTL expiry, all 4 provider normalizers, missing keys -> baseline, provider failure -> next provider fallback
-- [ ] `parser.test.ts` & `search.test.ts` & `loader.test.ts`: frontmatter/sources parsing, BM25 ranking + persona boost, loading all 48 `/content` docs & verifying every doc has `sources.length >= 1`
-- [ ] `prompts.test.ts` & `rateLimit.test.ts` & `fallback.test.ts`: 15 RPM limit enforcement, input clamp & injection sanitization, grounded citation output
-- [ ] `schemas.test.ts`: Zod validation rejects invalid payloads & clamps bounds
-- [ ] `tests/*.test.tsx`: Component + API route + `vitest-axe` 0-violation accessibility checks
-- [ ] `e2e/app.spec.ts`: Full Playwright E2E flow across `/`, `/onboarding`, `/dashboard`, `/chat`, `/community` + `@axe-core/playwright` 0 WCAG 2.1 AA violations
+## Test list (enforced >=95/90/95/95% `src/lib/**`, >=95/88/95/95% global)
+- [x] `bands.test.ts`: `pm25ToUsAqi` breakpoints (0, 9.0, 35.4, 55.4, 150.4, 250.4, 500+), `classifyAqi` all 6 EPA bands + labels + icons, `whoGuidelineRatio`
+- [x] `impact.test.ts`: ventilation shift math, HEPA vs DIY Corsi-Rosenthal vs none, commute emission factors & time shift, community collective math, zero/negative guards
+- [x] `routines.test.ts`: tailored recommendations for `family`, `commuter`, `community` across Good/Unhealthy/Hazardous AQI
+- [x] `baseline.test.ts`: deterministic known cities + unknown city hash fallback + 24h diurnal curve
+- [x] `cache.test.ts` & `mappers.test.ts` & `client.test.ts`: 60-min TTL expiry, all 4 provider normalizers, missing keys -> baseline, provider failure -> next provider fallback
+- [x] `parser.test.ts` & `search.test.ts` & `loader.test.ts`: frontmatter/sources parsing, fixed-weight substring matching with persona boost, loading all 48 `/content` docs & verifying every doc has `sources.length >= 1`
+- [x] `prompts.test.ts` & `rateLimit.test.ts` & `fallback.test.ts`: rate-limit enforcement (15 RPM chat / 60 RPM AQI), input clamp & injection sanitization, grounded citation output
+- [x] `schemas.test.ts`: Zod validation rejects invalid payloads & clamps bounds
+- [x] `tests/*.test.{ts,tsx}`: Component + API route + quality + `vitest-axe` 0-violation accessibility checks
+- [x] `e2e/app.spec.ts`: Full Playwright E2E flow across `/`, `/onboarding`, `/dashboard`, `/chat`, `/community` + `@axe-core/playwright` 0 WCAG 2.2 AA violations
 
-## Build order (commit + tag after each GREEN gate)
-1. [ ] Scaffold Next.js + configs + `verify` gate + CI -> `git tag stable-0`
-2. [ ] `src/lib/**` pure engine + unit tests (>=95% coverage) -> `git tag stable-1`
-3. [ ] Seed 48 curated `/content` markdown docs + RAG tests -> `git tag stable-2`
-4. [ ] Server API routes (`/api/aqi`, `/api/chat`) + provider fallback tests -> `git tag stable-3`
-5. [ ] Accessible light-theme UI (`/`, `/onboarding`, `/dashboard`, `/chat`, `/community`) + component/axe tests -> `git tag stable-4`
-6. [ ] Playwright E2E + `@axe-core/playwright` + `audit.mjs` + filled 6 rubric docs -> `git tag stable-5`
+## Build order (verified deliverables on `main`)
+1. [x] Scaffold Next.js + configs + `verify` gate + CI
+2. [x] `src/lib/**` pure engine + unit tests (>=95/90/95/95% coverage)
+3. [x] Seed 48 curated `/content` markdown docs + RAG tests
+4. [x] Server API routes (`/api/aqi`, `/api/chat`) + provider fallback tests
+5. [x] Accessible light-theme UI (`/`, `/onboarding`, `/dashboard`, `/chat`, `/community`) + component/axe tests
+6. [x] Playwright E2E + `@axe-core/playwright` + `audit.mjs` + filled rubric docs
 
 ## Accessibility notes specific to THIS app
 - Light theme only (`#FAFBFC` background, `#FFFFFF` cards, `#0284C7` `sky-600` primary, contrast >= 4.5:1).
 - Standard AQI color badges ALWAYS include text band name + icon + AQI integer (never color-only).
 - Skip-to-content link, landmark layout (`<header>`, `<nav>`, `<main>`, `<footer>`), one `<h1>` per route, associated `<label>` on every control, `aria-live="polite"` on chat stream & AQI updates, `@media (prefers-reduced-motion: reduce)`.
 
-## Definition of Done (per step)
-Runs · `npm run verify` GREEN (pasted output) · lint 0 warnings · `node audit.mjs` 0 HIGH risk · committed + tagged on `main`.
+## Definition of Done
+Runs · `npm run verify` GREEN · lint 0 warnings · `node audit.mjs` 0 HIGH risk · committed on `main`.

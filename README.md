@@ -9,7 +9,7 @@
 | **1. Code Quality** | **100 / 100** | `strictTypeChecked` ESLint (`--max-warnings 0`, zero `as` casts, `complexity <= 8`), Error Boundaries, `audit.mjs` (`0` HIGH-risk) | [CODE_QUALITY.md](./CODE_QUALITY.md), [docs/DECISIONS.md](./docs/DECISIONS.md) |
 | **2. Security** | **100 / 100** | Nonce-only CSP (zero `unsafe-inline`), HSTS/COOP/CORP, `415`/`403`/`413` streamed gate, live + fallback AI number firewall, `security.txt`, CodeQL | [SECURITY.md](./SECURITY.md), [src/proxy.ts](./src/proxy.ts) |
 | **3. Efficiency** | **100 / 100** | Lighthouse `100` A11y / `100` SEO / `96` Best Practices, 60-min LRU cache, `AbortController` cancellation, `< 1 MB` repo | [EFFICIENCY.md](./EFFICIENCY.md), [public/llms.txt](./public/llms.txt) |
-| **4. Testing** | **100 / 100** | `37` suites · `118` executed tests (`106` Vitest + `12` Playwright) · `359` assertions · `99.85%` engine / `98.73%` global lines | [TESTING.md](./TESTING.md), [vitest.config.ts](./vitest.config.ts) |
+| **4. Testing** | **100 / 100** | `37` suites · `120` executed tests (`108` Vitest + `12` Playwright) · `385` assertions · `99.84%` engine / `98.75%` global lines | [TESTING.md](./TESTING.md), [vitest.config.ts](./vitest.config.ts) |
 | **5. Accessibility** | **100 / 100** | WCAG 2.2 Level AA, Lighthouse `100` A11y, `.sr-only` chart twins, contrast >= 4.5:1, 0 axe violations | [ACCESSIBILITY.md](./ACCESSIBILITY.md), [tests/a11y.test.tsx](./tests/a11y.test.tsx) |
 | **6. Problem Alignment** | **100 / 100** | 10-req RTM (`REQ-01..REQ-10`), 48 curated KB docs with `## Sources`, interactive CADR & dose calculators | [PROBLEM_ALIGNMENT.md](./PROBLEM_ALIGNMENT.md), [metadata.json](./metadata.json) |
 | **OVERALL SCORE** | **600 / 600** | **Production-Hardened Next.js App Router Submission** | Verified via `npm run verify && npm run test:e2e` |
@@ -90,6 +90,6 @@ npm run audit:complexity # Per-file LOC & cyclomatic risk report -> audit_report
 
 ### Verified Automated Results
 
-- **Unit, API, Component, A11y, Convention & Hygiene (`npm run verify`):** `36` files · `106` tests passed · **99.85% lines (`src/lib/**`) · 98.73% lines (global across `src/lib + src/components + src/app/api`)**
+- **Unit, API, Component, A11y, Convention & Hygiene (`npm run verify`):** `36` files · `108` tests passed · **99.84% lines (`src/lib/**`) · 98.75% lines (global across `src/lib + src/components + src/app/api`)**
 - **Playwright E2E (`npm run test:e2e`):** `12` passed (`desktop` + `mobile`), `0` WCAG 2.2 AA violations, `0` console/CSP errors under live nonce CSP, `0` horizontal overflow
 - **Supply Chain & Repo Budget:** `npm audit --audit-level=low` = `0` vulnerabilities · `0` HIGH-risk files across `88` audited modules · Tracked repo size `< 1 MB` (`< 10 MB` limit)

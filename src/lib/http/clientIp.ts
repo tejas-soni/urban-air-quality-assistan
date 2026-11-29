@@ -1,7 +1,10 @@
 /**
  * Safe client IP extraction helper for rate limiting without storing PII.
  */
-/** Extracts the normalized client IP string from trusted proxy or forwarding headers. */
+/**
+ * Extracts the normalized client IP string from forwarding headers; only trustworthy when the
+ * hosting proxy overwrites client-supplied values.
+ */
 export function resolveClientIp(req: Request): string {
   const real = req.headers.get('x-real-ip') ?? req.headers.get('cf-connecting-ip');
   if (real?.trim()) return real.trim().slice(0, 64);

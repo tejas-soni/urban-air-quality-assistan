@@ -3,7 +3,7 @@
 ## ADR-001: Deterministic Math Engine + Grounded LLM Boundary
 - **Context:** Generative models frequently hallucinate numerical PM2.5 doses, EPA AQI category thresholds, and emission factors.
 - **Decision:** All AQI interpolation (`bands.ts`), diurnal curves (`baseline.ts`), atmospheric scenario simulation (`scenario.ts`), ventilation/purifier impact (`impact.ts`, `cadr.ts`), inversion risk (`inversion.ts`), and commute dose/CO2e comparisons (`commuteCompare.ts`) live in pure TypeScript under `src/lib/aqi/`. Gemini receives live tool results and curated markdown docs (`content/**/*.md`) and is guarded on both live streams (`liveFirewall.ts`) and fallbacks (`numberFirewall.ts`).
-- **Consequence:** Core health and environmental guidance remain deterministic, unit-tested at 99.85% lines, and functional even with zero API keys configured.
+- **Consequence:** Core health and environmental guidance remain deterministic, unit-tested at 99.84% lines, and functional even with zero API keys configured.
 
 ## ADR-002: Next.js 16 App Router + Cryptographic CSP Nonce Proxy + System Font Stack
 - **Context:** Static inline hydration scripts traditionally required `'unsafe-inline'` in `script-src`, weakening XSS defense, while external web fonts added latency and third-party CSP origins.

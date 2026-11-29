@@ -27,12 +27,17 @@
 
 | Stage | Control | Status | Verification |
 | :--- | :--- | :---: | :--- |
-| 1. Media type | Requires `Content-Type: application/json` (blocks CSRF form posts) | `415` | `guard.test.ts`, `api-chat.test.ts` |
+| 1. Media type | Requires an exact `application/json` media type match (`^application/json\s*(?:;|$)`, rejecting `text/plain; application/json` and CSRF form posts) | `415` | `guard.test.ts`, `api-chat.test.ts` |
 | 2. Strict Same-Origin | Blocks `Sec-Fetch-Site` outside `{same-origin, none}` (blocking sibling `same-site` subdomains & `cross-site`), `Origin: null`, and cross-origin callers | `403` | `originGuard.ts`, `security.test.ts`, `api-chat.test.ts` |
 | 3. Streamed Byte Cap | Checks declared `Content-Length` AND reads `ReadableStream` chunk-by-chunk, cancelling stream immediately once UTF-8 bytes exceed `8,192` bytes | `413` | `guard.ts`, `security.test.ts`, `api-chat.test.ts` |
-| 4. Schema validation | Strict Zod parsing without `.passthrough()` (`ChatRequestSchema` strips unknown part keys; `AqiReadingSchema` validates client API payloads) | `400` | `schemas.test.ts`, `aqiClient.test.ts` |
+| 4. Schema validation | Strict Zod parsing without `.passthrough()` (`ChatRequestSchema` rejects client-supplied `system` roles, accepting only `user`/`assistant` and stripping unknown part keys; `AqiReadingSchema` validates client API payloads) | `400` | `schemas.test.ts`, `api-chat.test.ts`, `aqiClient.test.ts` |
 | 5. Bounded Rate Limit | 15 req/min sliding window per resolved IP (`clientIp.ts`), memory-bounded at `1,000` keys with stale eviction to prevent IP-flood OOM | `200` (`rate-limit-fallback`) | `rateLimit.ts`, `securityGuards.test.ts` |
 | 6. Response cache | Private AI replies include `Cache-Control: no-store` | `200` | `api-chat.test.ts` |
+
+### `GET /api/aqi` Rate Limit & Operational Limitations ([src/app/api/aqi/route.ts](./src/app/api/aqi/route.ts), [clientIp.ts](./src/lib/http/clientIp.ts))
+- **`GET /api/aqi` Rate Limit:** Validates city input via `CityQuerySchema` (`400` on invalid input), then enforces a bounded `60 req/min` sliding-window limiter per client IP (`aqiRateLimiter`), returning `429` JSON with `Retry-After` and `Cache-Control: no-store` when exceeded.
+- **Trusted Proxy Header Assumption:** `resolveClientIp` reads the rate-limit key from `x-real-ip`, `cf-connecting-ip`, or `x-forwarded-for`, which is only trustworthy when the hosting proxy overwrites client-supplied values (Vercel documents that it does).
+- **Per-Instance In-Memory State:** `chatRateLimiter`, `aqiRateLimiter`, the 60-minute `serverAqiCache`, and the SHA-256 fallback response cache reside in memory per server instance, so limits and caches apply per instance in multi-instance or serverless deployments.
 
 ---
 
@@ -49,7 +54,7 @@
 
 ## 4. CWE-209 Logging, Supply Chain & Disclosure
 
-- **Server-Only Secrets & Redacted Logs ([src/lib/logger.ts](./src/lib/logger.ts)):** API keys stay strictly server-side (`process.env`). Server logs use `summarizeError()` to redact secret tokens (`AIza...`, `sk-...`, `Bearer ...`) before writing JSON diagnostics (`CWE-209` safe). Client errors return concise generic messages.
+- **Server-Only Secrets & Redacted Logs ([src/lib/logger.ts](./src/lib/logger.ts)):** API keys stay strictly server-side (`process.env`). Server logs use `summarizeError()` to redact secret tokens (`AIza...`, `sk-...`, `Bearer ...`) and sensitive URL query parameters (`appid=`, `api_key=`, `apikey=`, `key=`, `token=`) before writing JSON diagnostics (`CWE-209` safe). Client errors return concise generic messages.
 - **No PII Storage:** Preferences stay on-device in `localStorage` (`breathewise_profile_v1`) validated with Zod on load.
 - **Supply Chain & CI ([ci.yml](./.github/workflows/ci.yml), [codeql.yml](./.github/workflows/codeql.yml), [dependabot.yml](./.github/dependabot.yml)):**
   - All GitHub Actions are pinned to verified commit SHAs; Dependabot monitors npm & GitHub Actions weekly; CI runs full `npm audit --audit-level=low` (`found 0 vulnerabilities`) and an automated secret scan.

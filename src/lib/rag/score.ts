@@ -1,5 +1,5 @@
 /**
- * BM25-inspired keyword, tag, impact-metric, and persona affinity scorer for RAG retrieval.
+ * Fixed-weight substring keyword, tag, impact-metric, and persona boost scorer for RAG retrieval.
  */
 import type { KbDoc, Persona } from '@/lib/types';
 
