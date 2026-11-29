@@ -15,9 +15,9 @@ function formatSourceLines(
   return [topRoutine?.sourceCitation ?? 'WHO 2021 Global Air Quality Guidelines'];
 }
 
-function pickImpactSummary(topCitation?: KbCitation, fallbackHeadline = ''): string {
+function formatCitedMetric(topCitation?: KbCitation): string {
   const metric = topCitation?.impactMetric;
-  return metric && metric.length > 0 ? metric : fallbackHeadline;
+  return metric && metric.length > 0 ? ` (${metric})` : '';
 }
 
 /** Formats a deterministic, cited, quantified answer when Gemini API key is absent or unavailable. */
@@ -38,7 +38,6 @@ export function buildFallbackAnswer(
 
   const fallbackHeadline =
     topRoutine?.impact.headline ?? `${band.label} guidance: minimize peak smog exposure`;
-  const impactSummary = pickImpactSummary(topCitation, fallbackHeadline);
   const sourceLines = formatSourceLines(citations, topRoutine);
 
   return [
@@ -49,7 +48,7 @@ export function buildFallbackAnswer(
     ...citations.slice(0, 2).map((c) => `- **${c.title}:** ${c.snippet}`),
     '',
     '**Quantified Impact & Sources**',
-    `- **Estimated impact:** ${fallbackHeadline} (${impactSummary})`,
+    `- **Estimated impact:** ${fallbackHeadline}${formatCitedMetric(topCitation)}`,
     ...sourceLines.map((s) => `- Source: ${s}`),
   ].join('\n');
 }

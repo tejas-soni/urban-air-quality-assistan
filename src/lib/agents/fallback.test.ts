@@ -33,6 +33,7 @@ describe('buildFallbackAnswer', () => {
     expect(out).toContain('New Delhi');
     expect(out).toContain('Quantified Impact & Sources');
     expect(out).toContain('US EPA Ventilation Guide');
+    expect(out).toContain('(~35-45% less outdoor PM2.5 infiltration)');
   });
 
   it('handles empty citations and blank query safely', () => {
@@ -40,5 +41,6 @@ describe('buildFallbackAnswer', () => {
     const out = buildFallbackAnswer('', PROFILE, aqi, []);
     expect(out).toContain('London');
     expect(out).toContain('content/indoor-hacks');
+    expect(out.split('-> ~').length - 1).toBe(1);
   });
 });
