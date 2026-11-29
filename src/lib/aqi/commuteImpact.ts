@@ -3,7 +3,7 @@
  */
 import type { CommuteMode, ImpactEstimate } from '@/lib/types';
 
-const EMISSION_G_PER_PKM: Record<CommuteMode, number> = {
+export const EMISSION_G_PER_PKM: Record<CommuteMode, number> = {
   car: 171,
   bus: 97,
   carpool: 57,

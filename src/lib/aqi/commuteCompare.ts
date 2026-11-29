@@ -1,6 +1,7 @@
 /**
  * Six-mode urban commute inhalation dose (EPA Table 6-2) and CO2e (DEFRA 2024) engine.
  */
+import { EMISSION_G_PER_PKM } from '@/lib/aqi/commuteImpact';
 import type { CommuteMode } from '@/lib/types';
 
 export interface CommuteModeComparison {
@@ -19,7 +20,6 @@ interface ModePhysics {
   speedKmh: number;
   ventilationM3h: number;
   protectionFactor: number;
-  co2GPerKm: number;
 }
 
 /** Speed, EPA Table 6-2 inhalation rates, cabin filtration, and DEFRA 2024 CO2e factors. */
@@ -29,42 +29,36 @@ const MODE_TABLE: Record<CommuteMode, ModePhysics> = {
     speedKmh: 34,
     ventilationM3h: 0.6,
     protectionFactor: 0.72,
-    co2GPerKm: 35,
   },
   carpool: {
     label: 'Shared Carpool (3x)',
     speedKmh: 24,
     ventilationM3h: 0.5,
     protectionFactor: 0.65,
-    co2GPerKm: 57,
   },
   bus: {
     label: 'City Bus / E-Bus',
     speedKmh: 19,
     ventilationM3h: 0.6,
     protectionFactor: 0.55,
-    co2GPerKm: 97,
   },
   car: {
     label: 'Solo Car (Recirc)',
     speedKmh: 24,
     ventilationM3h: 0.5,
     protectionFactor: 0.65,
-    co2GPerKm: 171,
   },
   ebike: {
     label: 'E-Bike / Cycle',
     speedKmh: 16,
     ventilationM3h: 1.8,
     protectionFactor: 0.0,
-    co2GPerKm: 8,
   },
   walk: {
     label: 'Walking Side-Street',
     speedKmh: 5,
     ventilationM3h: 1.2,
     protectionFactor: 0.0,
-    co2GPerKm: 0,
   },
 };
 
@@ -99,7 +93,7 @@ export function compareCommuteModes(
     const hours = safeKm / spec.speedKmh;
     const dose = safePm25 * hours * spec.ventilationM3h * (1 - spec.protectionFactor);
     const inhaledPm25Ug = Math.round(dose * 10) / 10;
-    const co2Kg = Math.round(((safeKm * spec.co2GPerKm) / 1000) * 100) / 100;
+    const co2Kg = Math.round(((safeKm * EMISSION_G_PER_PKM[mode]) / 1000) * 100) / 100;
     const recommended =
       ambientAqi > 100 ? mode === 'metro' : mode === 'walk' || mode === 'ebike' || mode === 'metro';
 
