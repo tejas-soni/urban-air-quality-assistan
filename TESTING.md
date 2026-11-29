@@ -13,7 +13,7 @@ Coverage thresholds are strictly enforced in [vitest.config.ts](./vitest.config.
 | **Core Engine (`src/lib/**`)** | **99.84%** | **91.84%** | **99.42%** | **99.18%** | `95% / 90% / 95% / 95%` |
 | **Global (`src/lib + components + api`)** | **98.75%** | **88.66%** | **96.96%** | **97.93%** | `95% / 88% / 95% / 95%` |
 
-Totals across automated verification: **`37` test files (`36` Vitest + `1` Playwright E2E) · `120` executed test cases (`108` Vitest + `12` Playwright) · `385` `expect()` assertions.**
+Totals across automated verification: **`37` test files (`36` Vitest + `1` Playwright E2E) · `120` executed test cases (`108` Vitest + `12` Playwright) · `386` `expect()` assertions.**
 
 ---
 

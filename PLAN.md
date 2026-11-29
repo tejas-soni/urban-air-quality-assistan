@@ -8,13 +8,13 @@ Help families, commuters, and community groups navigate severe winter smog and u
 ## How our solution solves it — "BreatheWise"
 - **Surface 1 (`/` + `/onboarding`):** Instant city AQI lookup paired with a calm, 3-step persona onboarding (`Family`, `Commuter`, `Community`) that captures location, household sensitivities (kids/elderly), indoor air equipment (HEPA / DIY Corsi-Rosenthal / none), and commute flexibility.
 - **Surface 2 (`/dashboard`):** Persona-tailored command center showing live AQI (multi-provider with 60-min cache & fallback chain), WHO 2021 guideline comparison (`15 µg/m³` 24h PM2.5), an accessible 24-hour winter inversion curve (SVG), and ranked routine/impact cards with exact quantified reductions and cited `/content` sources.
-- **Surface 3 (`/chat`):** Streaming AI assistant via Vercel AI SDK + Google Gemini (`gemini-2.5-flash`) with live `get_live_aqi` and `search_knowledge_base` tool calls, grounded strictly in `/content` markdown docs (48 docs) and an offline deterministic local RAG fallback when `GEMINI_API_KEY` is absent or rate-limited.
+- **Surface 3 (`/chat`):** Streaming AI assistant via Vercel AI SDK + Google Gemini (`gemini-3.5-flash-lite`) with live `get_live_aqi` and `search_knowledge_base` tool calls, grounded strictly in `/content` markdown docs (48 docs) and an offline deterministic local RAG fallback when `GEMINI_API_KEY` is absent or rate-limited.
 - **Surface 4 (`/community`):** Shareable smog-action plans for schools, neighborhoods, and commuter pools with collective PM2.5 & CO2e estimates, print stylesheet support, and one-click WhatsApp summary export.
 - **Why it's not just a chatbot or AQI viewer:** Every routine card, commute shift, and AI recommendation runs through a deterministic pure-function engine + cited WHO/EPA/DEFRA markdown KB so users get verifiable impact math (`"ventilate at 2 PM instead of 8 AM -> ~40% less indoor PM2.5 intake"`) and zero hallucinated statistics.
 
 ## AI usage (must work WITHOUT AI)
 - **Default / zero-key fallback:** Deterministic RAG retriever (`src/lib/rag/search.ts`) + live/cached AQI lookup (`src/lib/providers/client.ts`) + pure impact engine (`src/lib/aqi/*`) generate complete grounded responses via the same UI stream protocol with **0 API calls** if `GEMINI_API_KEY` is missing or errors.
-- **Live Gemini (server-side API route `/api/chat`):** `streamText` with `google('gemini-2.5-flash')`, tool calling (`get_live_aqi`, `search_knowledge_base`), per-IP/session sliding-window rate limit (15 RPM), input clamping (max 800 chars), and prompt-injection framing.
+- **Live Gemini (server-side API route `/api/chat`):** `streamText` with `google('gemini-3.5-flash-lite')`, tool calling (`get_live_aqi`, `search_knowledge_base`), per-IP/session sliding-window rate limit (15 RPM), input clamping (max 800 chars), and prompt-injection framing.
 
 ## Tech stack
 - Next.js 16 (App Router) + React 19 + TypeScript (`strict: true`) + Tailwind CSS v4

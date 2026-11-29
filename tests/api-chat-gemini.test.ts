@@ -38,6 +38,7 @@ describe('POST /api/chat with GEMINI_API_KEY configured', () => {
     const okRes = await POST(okReq);
     expect(okRes.headers.get('X-BreatheWise-Mode')).toBe('gemini-live');
     expect(okRes.headers.get('cache-control')).toBe('no-store');
+    expect(JSON.stringify(streamTextMock.mock.calls[0])).toContain('gemini-3.5-flash-lite');
 
     streamTextMock.mockImplementationOnce(() => {
       throw new Error('Gemini unavailable');

@@ -17,7 +17,7 @@
     "unitAndComponentSuites": 36,
     "unitAndComponentTests": 108,
     "playwrightE2eRuns": 12,
-    "totalAssertions": 385,
+    "totalAssertions": 386,
     "passRatePercent": 100
   },
   "coverageSummary": {
