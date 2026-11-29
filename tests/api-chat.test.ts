@@ -99,6 +99,20 @@ describe('POST /api/chat', () => {
     );
     expect(res2.status).toBe(200);
     expect(res2.headers.get('X-BreatheWise-Cache')).toBe('HIT');
+
+    const diffPurifierBody = JSON.stringify({
+      messages: [{ role: 'user', parts: [{ type: 'text', text: 'When should I ventilate?' }] }],
+      profile: { persona: 'family', city: 'New Delhi', purifier: 'hepa' },
+    });
+    const res3 = await POST(
+      new Request('http://localhost/api/chat', {
+        method: 'POST',
+        headers: JSON_HEADERS,
+        body: diffPurifierBody,
+      }),
+    );
+    expect(res3.status).toBe(200);
+    expect(res3.headers.get('X-BreatheWise-Cache')).toBe('MISS');
   });
 
   it('activates rate-limit fallback after 15 requests per minute', async () => {

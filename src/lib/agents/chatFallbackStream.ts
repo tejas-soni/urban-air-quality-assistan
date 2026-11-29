@@ -62,7 +62,7 @@ function resolveCachedReply(
   aqi: AqiReading,
   citations: readonly KbCitation[],
 ): { text: string; cacheStatus: 'HIT' | 'MISS' } {
-  const cacheKey = hashPayload({ query, persona: profile.persona, city: aqi.city, aqi: aqi.aqi });
+  const cacheKey = hashPayload({ query, profile, city: aqi.city, aqi: aqi.aqi });
   const hit = fallbackReplyCache.get(cacheKey);
   if (hit) return { text: hit, cacheStatus: 'HIT' };
 
