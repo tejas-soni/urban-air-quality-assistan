@@ -20,6 +20,11 @@ describe('applySmogScenario and CWE-209 safe logger', () => {
     const err = new Error('Request failed for key AIzaSyAbCdEfGhIjKlMnOpQrStUv');
     expect(summarizeError(err)).toContain('[redacted-secret]');
     expect(summarizeError(err)).not.toContain('AIzaSy');
+    const urlErr = new Error(
+      'GET https://api.openweathermap.org/data?lat=1&appid=0123456789abcdef',
+    );
+    expect(summarizeError(urlErr)).toContain('appid=[redacted-secret]');
+    expect(summarizeError(urlErr)).not.toContain('0123456789abcdef');
     expect(isAbortError(new DOMException('aborted', 'AbortError'))).toBe(true);
     expect(isAbortError(new Error('other'))).toBe(false);
     expect(() => logServerEvent('test_event', { count: 1 })).not.toThrow();

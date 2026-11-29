@@ -2,6 +2,7 @@
  * Structured server-side logger compliant with CWE-209 (never logs user prompts or secret tokens).
  */
 const SECRET_PATTERN = /(AIza[0-9A-Za-z_-]{12,}|sk-[A-Za-z0-9]{12,}|Bearer\s+[A-Za-z0-9._-]+)/gi;
+const URL_SECRET_PARAM = /\b(appid|api_key|apikey|key|token)=[^&\s"']+/gi;
 
 /** Extracts a concise, redacted error summary safe for server logs and client fallbacks. */
 export function summarizeError(err: unknown): string {
@@ -9,7 +10,10 @@ export function summarizeError(err: unknown): string {
     err instanceof Error || err instanceof DOMException
       ? `${err.name}: ${err.message}`
       : String(err);
-  return raw.replace(SECRET_PATTERN, '[redacted-secret]').slice(0, 200);
+  return raw
+    .replace(SECRET_PATTERN, '[redacted-secret]')
+    .replace(URL_SECRET_PARAM, '$1=[redacted-secret]')
+    .slice(0, 200);
 }
 
 /** Returns true when an error came from an intentional AbortController or timeout cancellation. */
