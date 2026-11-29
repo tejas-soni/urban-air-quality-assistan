@@ -33,14 +33,31 @@ const PROVIDER_ADAPTERS: readonly {
   { name: 'airnow', fetcher: fetchAirNow },
 ];
 
+function preferReported(next: number | null, previous: number | null): number | null {
+  return next ?? previous;
+}
+
+function mergePollutants(
+  previous: AqiReading['pollutants'],
+  next?: AqiReading['pollutants'],
+): AqiReading['pollutants'] {
+  if (!next) return previous;
+  return {
+    pm25: next.pm25,
+    pm10: preferReported(next.pm10, previous.pm10),
+    o3: preferReported(next.o3, previous.o3),
+    no2: preferReported(next.no2, previous.no2),
+  };
+}
+
 function mergeReading(base: AqiReading, part: Partial<AqiReading>): AqiReading {
   const nextPollutants = part.pollutants;
   const pm25 = nextPollutants?.pm25;
   return {
     ...base,
     aqi: part.aqi ?? base.aqi,
-    pollutants: nextPollutants ? { ...base.pollutants, ...nextPollutants } : base.pollutants,
-    forecast24h: pm25 ? build24hForecast(pm25) : base.forecast24h,
+    pollutants: mergePollutants(base.pollutants, nextPollutants),
+    forecast24h: pm25 !== undefined ? build24hForecast(pm25) : base.forecast24h,
     forecast5d: part.forecast5d ?? base.forecast5d,
   };
 }

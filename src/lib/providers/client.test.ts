@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { build24hForecast } from '@/lib/aqi/baseline';
 import { TtlCache } from './cache';
 import { fetchCityAqi } from './client';
 import type { AqiReading } from '@/lib/types';
@@ -66,7 +67,27 @@ describe('fetchCityAqi multi-provider fallback and cache', () => {
     expect(reading.providersUsed).toEqual(['openweather', 'openaq', 'airnow']);
     expect(reading.aqi).toBe(92);
     expect(reading.pollutants.pm25).toBe(30);
+    expect(reading.pollutants.pm10).toBe(45);
     expect(reading.note).toContain('openweather');
+  });
+
+  it('updates forecast24h with build24hForecast(0) when only provider reports pm2_5: 0', async () => {
+    const cache = new TtlCache<AqiReading>();
+    const zeroFetch = async (input: string | URL | Request): Promise<Response> => {
+      const url =
+        typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes('/geo/1.0/direct'))
+        return okResponse([{ lat: 51.5, lon: -0.1, country: 'GB' }]);
+      return okResponse({ list: [{ components: { pm2_5: 0, pm10: null, o3: null, no2: null } }] });
+    };
+
+    const res = await fetchCityAqi('Clean Town', {
+      keys: { openweather: 'k2' },
+      fetchFn: zeroFetch,
+      cache,
+    });
+    expect(res.pollutants.pm25).toBe(0);
+    expect(res.forecast24h).toEqual(build24hForecast(0));
   });
 
   it('handles network throw across providers without throwing', async () => {
