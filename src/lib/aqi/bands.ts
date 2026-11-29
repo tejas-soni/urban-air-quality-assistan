@@ -5,7 +5,6 @@ import { BAND_META } from '@/lib/aqi/bandData';
 import type { AqiBand, AqiBandInfo, Persona } from '@/lib/types';
 
 export const WHO_PM25_24H_GUIDELINE = 15;
-export const WHO_PM25_ANNUAL_GUIDELINE = 5;
 
 const PM25_BREAKPOINTS: readonly [number, number, number, number][] = [
   [0, 9.0, 0, 50],

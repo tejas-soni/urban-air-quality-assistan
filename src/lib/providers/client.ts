@@ -8,8 +8,6 @@ import { runProviderChain, type ProviderEnvKeys } from '@/lib/providers/chain';
 import { geocodeOpenWeather, type FetchLike } from '@/lib/providers/http';
 import type { AqiReading, ProviderName } from '@/lib/types';
 
-export type { ProviderEnvKeys };
-
 export interface FetchCityAqiOptions {
   keys?: ProviderEnvKeys;
   fetchFn?: FetchLike;

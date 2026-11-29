@@ -7,8 +7,6 @@ import { AlertTriangle, CloudFog, Sun } from 'lucide-react';
 import { evaluateInversionRisk } from '@/lib/aqi/inversion';
 import { SCENARIO_METEOROLOGY, type SmogScenario } from '@/lib/aqi/scenario';
 
-export type { SmogScenario };
-
 interface InversionBannerProps {
   aqi: number;
   scenario: SmogScenario;
