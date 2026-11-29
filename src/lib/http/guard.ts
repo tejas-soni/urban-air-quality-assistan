@@ -5,6 +5,8 @@ import { checkSameOrigin } from '@/lib/http/originGuard';
 
 export const DEFAULT_MAX_BODY_BYTES = 8192;
 
+const JSON_MEDIA_TYPE = /^application\/json\s*(?:;|$)/i;
+
 export type AdmissionResult = { ok: true } | { ok: false; status: 403 | 413 | 415; error: string };
 
 export type BodyReadResult =
@@ -16,7 +18,7 @@ export function checkPostAdmission(
   maxBytes: number = DEFAULT_MAX_BODY_BYTES,
 ): AdmissionResult {
   const contentType = req.headers.get('content-type') ?? '';
-  if (!contentType.toLowerCase().includes('application/json')) {
+  if (!JSON_MEDIA_TYPE.test(contentType.trim())) {
     return { ok: false, status: 415, error: 'Unsupported Media Type: expected application/json' };
   }
   const originCheck = checkSameOrigin(req);

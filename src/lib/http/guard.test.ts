@@ -16,6 +16,24 @@ describe('HTTP POST admission gate and capped JSON reader', () => {
       checkPostAdmission(
         new Request('http://localhost/api/chat', {
           method: 'POST',
+          headers: { 'content-type': 'text/plain; application/json' },
+        }),
+      ),
+    ).toMatchObject({ ok: false, status: 415 });
+
+    expect(
+      checkPostAdmission(
+        new Request('http://localhost/api/chat', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json; charset=utf-8' },
+        }),
+      ),
+    ).toEqual({ ok: true });
+
+    expect(
+      checkPostAdmission(
+        new Request('http://localhost/api/chat', {
+          method: 'POST',
           headers: { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' },
         }),
       ),
